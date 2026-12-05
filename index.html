@@ -6,19 +6,19 @@
 <title>Федотов Данил</title>
 <meta name="description" content="Портфолио веб-разработчика — Python, JS, HTML/CSS, Telegram-боты">
 <meta property="og:title" content="Федотов Данил — dev portfolio">
-<meta name="theme-color" content="#0f0e0c">
+<meta name="theme-color" content="#080910">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* ── AMBER THEME ─────────────────────────────────────────── */
 :root{
   --bg:#0f0e0c;
   --card:#181613;
-  --text:#e8e2d6;
-  --muted:#8a8378;
-  --accent:#ffb000;
+  --text:#f5f6ff;
+  --muted:#8995b4;
+  --accent:#a5b1ff;
   --ok:#7fb069;
   --line:#2a2723;
   --on:#0f0e0c;
@@ -241,7 +241,7 @@ hr.div{border:none;border-top:1px solid var(--line);max-width:1120px;margin:0 au
 .btnp{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .btnp:hover{filter:brightness(.92)}
 .btns{background:transparent;color:var(--accent);border-color:var(--accent)}
-.btns:hover{background:rgba(255,176,0,.08)}
+.btns:hover{background:rgba(143,161,255,.08)}
 
 /* ── PONG ──────────────────────────────────────────────── */
 .player-col{display:flex;flex-direction:column}
@@ -258,7 +258,7 @@ hr.div{border:none;border-top:1px solid var(--line);max-width:1120px;margin:0 au
 .pong-score-you{color:var(--accent)}
 .pong-score-sep{color:var(--muted)}
 .pong-score-ai{color:var(--muted)}
-.pong-field{position:relative;width:100%;background:#12100c;flex:1}
+.pong-field{position:relative;width:100%;background:#0c101c;flex:1}
 #pong-canvas{display:block;width:100%;height:auto}
 .pong-overlay{
   position:absolute;inset:0;display:flex;flex-direction:column;
@@ -348,7 +348,7 @@ hr.div{border:none;border-top:1px solid var(--line);max-width:1120px;margin:0 au
   max-width:100%;white-space:normal;word-break:break-word;overflow-wrap:anywhere;text-align:center;
 }
 .resume-btn svg{width:14px;height:14px;flex-shrink:0}
-.resume-btn:hover{background:rgba(255,176,0,.08)}
+.resume-btn:hover{background:rgba(143,161,255,.08)}
 .resume-btn.primary{background:var(--accent);color:var(--on)}
 .resume-btn.primary:hover{filter:brightness(.92)}
 
@@ -586,6 +586,7 @@ footer{
   }
 }
 </style>
+<link rel="stylesheet" href="assets/portfolio.css">
 </head>
 <body>
 
@@ -628,6 +629,7 @@ footer{
 
 <section id="hero">
   <div class="hero-inner">
+    <div class="hero-intro">
     <p class="hero-pre"><span class="acc">//</span> Portfolio · 2026</p>
     <div class="hero-chips">
       <span class="hero-chip"><strong>19</strong> лет</span>
@@ -637,6 +639,8 @@ footer{
     <h1 class="hero-name" aria-label="Федотов Данил"><span id="hero-typed" data-text="Федотов Данил" aria-hidden="true">Федотов Данил</span><span class="hero-cursor" aria-hidden="true">█</span></h1>
     <p class="hero-stats" id="hero-stats">последний коммит: <b id="hs-commit">…</b> · проектов: <b id="hs-repos">…</b></p>
 
+    </div>
+    <div class="hero-art" aria-hidden="true"><canvas id="portfolio-scene"></canvas></div>
     <div class="hero-layout">
 
       <!-- LEFT: terminal с кнопками внутри -->
@@ -1038,35 +1042,9 @@ footer{
   }
 
   boot.classList.add('on');
-  document.body.style.overflow='hidden';
   boot.addEventListener('click',finish);
   document.addEventListener('keydown',onKey);
   next();
-})();
-
-// ── HERO NAME TYPEWRITER — one time, ~90ms per char ──────
-(function(){
-  const el = document.getElementById('hero-typed');
-  if(!el) return;
-  const full = el.getAttribute('data-text') || el.textContent;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function start(){
-    if(reduced){ el.textContent = full; return; }
-    el.textContent = '';
-    let i = 0;
-    (function type(){
-      i++;
-      el.textContent = full.slice(0, i);
-      if(i < full.length) setTimeout(type, 90);
-    })();
-  }
-  // wait for the boot sequence (if it is on screen) so typing isn't hidden
-  const bootEl = document.getElementById('boot');
-  if(bootEl && bootEl.classList.contains('on')){
-    document.addEventListener('amber:bootdone', start, {once:true});
-  } else {
-    start();
-  }
 })();
 
 // ── HERO STATS — GitHub API (no token) + fallback ─────────
@@ -1548,12 +1526,12 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeResumeModal()
   const BALL_R = 5;
 
   // Colors matching the amber theme (flat, no glow)
-  const COL_BG     = '#12100c';
-  const COL_NET    = 'rgba(255,176,0,.16)';
-  const COL_BALL   = '#e8e2d6';
-  const COL_YOU    = '#ffb000';
-  const COL_AI     = '#8a8378';
-  const COL_TRAIL  = '255,176,0';
+  const COL_BG     = '#0c101c';
+  const COL_NET    = 'rgba(143,161,255,.16)';
+  const COL_BALL   = '#f5f6ff';
+  const COL_YOU    = '#a5b1ff';
+  const COL_AI     = '#8995b4';
+  const COL_TRAIL  = '143,161,255';
 
   let running = false;
   let scoreYou = 0, scoreAi = 0;
@@ -1761,5 +1739,6 @@ window.addEventListener('scroll',()=>{
   nls.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cr));
 },{passive:true});
 </script>
+<script src="assets/portfolio-scene.js" defer></script>
 </body>
 </html>
