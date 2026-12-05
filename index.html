@@ -627,20 +627,21 @@ footer{
   <a href="#contact"  onclick="closeDrawer()">Контакт</a>
 </div>
 
+<main class="portfolio-page">
 <section id="hero">
   <div class="hero-inner">
     <div class="hero-intro">
-    <p class="hero-pre"><span class="acc">//</span> Portfolio · 2026</p>
+      <p class="hero-pre"><span class="acc">//</span> Portfolio · 2026</p>
     <div class="hero-chips">
       <span class="hero-chip"><strong>19</strong> лет</span>
       <span class="hero-chip">Web &amp; Telegram</span>
       <span class="hero-chip">Russia</span>
     </div>
-    <h1 class="hero-name" aria-label="Федотов Данил"><span id="hero-typed" data-text="Федотов Данил" aria-hidden="true">Федотов Данил</span><span class="hero-cursor" aria-hidden="true">█</span></h1>
+    <h1 class="hero-name" aria-label="Федотов Данил"><span id="hero-typed" data-text="Федотов Данил" aria-hidden="true">Федотов <br>Данил</span><span class="hero-cursor" aria-hidden="true">█</span></h1>
     <p class="hero-stats" id="hero-stats">последний коммит: <b id="hs-commit">…</b> · проектов: <b id="hs-repos">…</b></p>
 
     </div>
-    <div class="hero-art" aria-hidden="true"><canvas id="portfolio-scene"></canvas></div>
+    <div class="journey-stop journey-stop-hero" aria-hidden="true"></div>
     <div class="hero-layout">
 
       <!-- LEFT: terminal с кнопками внутри -->
@@ -963,13 +964,24 @@ footer{
         <a href="https://t.me/pr0cr4st1n4t10n" target="_blank" rel="noopener" class="btn btnp">Начать диалог <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></a>
       </div>
 
-      <div class="chat-mock" aria-hidden="true">
+      <div class="phone-device" aria-hidden="true">
+        <div class="phone-controls"></div>
+        <div class="chat-mock">
+        <div class="phone-top"><span class="phone-island"></span></div>
+        <div class="chat-launch" hidden>
+          <div class="chat-launch-mark">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 3.3 2.8 10.6c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.9 5.7c.2.6.1.8.7.8.5 0 .7-.2.9-.5l2.4-2.3 5.1 3.8c.9.5 1.5.2 1.7-.9l3.2-15.5c.3-1.3-.5-1.9-1.6-1.4ZM9.1 13.2l10.2-6.4c.5-.3.9-.1.5.3l-8.5 7.7-.3 3.1-1.9-4.7Z"/></svg>
+          </div>
+          <div class="chat-launch-progress"><i></i></div>
+        </div>
         <div class="chat-head">
+          <svg class="chat-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg>
           <div class="chat-ava"><img src="assets/avatar.png" alt=""></div>
           <div class="chat-head-txt">
             <div class="chat-name">Данил Федотов</div>
             <div class="chat-status" id="chat-status">был(а) недавно</div>
           </div>
+          <svg class="chat-menu" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
         </div>
         <div class="chat-body" id="chat-bubbles">
           <div class="bubble out">Привет! Есть задача для тебя!<span class="bmeta">03:15 <svg width="11" height="7" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5 4 8.5 9 2.5"/><path d="M6 5.5 9 8.5 15 1.5"/></svg></span></div>
@@ -981,10 +993,14 @@ footer{
           <span class="ci-typed" id="chat-typed"></span>
           <span class="ci-send" id="chat-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg></span>
         </div>
+        <div class="phone-bottom"></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+</main>
 
 <footer>
   <div class="ft">© 2026 <b>Федотов Данил</b></div>
@@ -1090,149 +1106,100 @@ footer{
 })();
 
 // ── CHAT DEMO — telegram-like typing / send / reply ───────
-(function(){
+(() => {
   const mock = document.querySelector('.chat-mock');
-  if(!mock) return;
+  const launch = mock.querySelector('.chat-launch');
+  const outgoing = mock.querySelector('.bubble.out');
+  const reply = mock.querySelector('.bubble.in');
+  const status = mock.querySelector('.chat-status');
+  const typed = mock.querySelector('.ci-typed');
+  const text = outgoing.firstChild.textContent.trim();
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer;
+  const wait = (ms, task) => { timer = setTimeout(task, ms); };
 
-  const bubbles     = document.getElementById('chat-bubbles');
-  const typed       = document.getElementById('chat-typed');
-  const placeholder = document.getElementById('chat-placeholder');
-  const inputRow    = document.getElementById('chat-input-row');
-  const sendBtn     = document.getElementById('chat-send');
-  const statusSub   = document.getElementById('chat-status');
-  const reduced     = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const MSG_OUT = 'Привет! Есть задача для тебя!';
-  const MSG_IN  = 'Привет! Я готов выполнить её в кратчайшие сроки!';
-
-  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-  const checkSingle = '<svg width="11" height="8" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5 4 8.5 9 2.5"/></svg>';
-  const checkDouble = '<svg width="11" height="7" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5 4 8.5 9 2.5"/><path d="M6 5.5 9 8.5 15 1.5"/></svg>';
-
-  function nowTime(){ return '03:15'; }
-
-  function addBubble(who, text, checks){
-    const b = document.createElement('div');
-    b.className = 'bubble ' + who + ' pop';
-    const meta = who === 'out'
-      ? `<span class="bmeta">${nowTime()} <span class="bcheck">${checks}</span></span>`
-      : `<span class="bmeta">${nowTime()}</span>`;
-    b.innerHTML = text + meta;
-    bubbles.appendChild(b);
-    return b;
-  }
-
-  function addTyping(){
-    const b = document.createElement('div');
-    b.className = 'bubble in pop';
-    b.id = 'chat-typing-bubble';
-    b.style.padding = '.45rem .75rem';
-    b.innerHTML = '<span class="ctyping"><span></span><span></span><span></span></span>';
-    bubbles.appendChild(b);
-    return b;
-  }
-
-  let gen = 0; // generation token to cancel stale loops when scrolled away
-
-  async function typeIntoInput(text, myGen){
-    placeholder.style.display = 'none';
-    typed.style.display = 'inline';
+  function finish() {
+    clearTimeout(timer);
+    launch.hidden = true;
+    outgoing.hidden = false;
+    reply.hidden = false;
     typed.textContent = '';
-    for(let i = 0; i < text.length; i++){
-      if(gen !== myGen) return false;
-      typed.textContent += text[i];
-      if(i === 0){
-        await sleep(70);
-        if(gen !== myGen) return false;
-        inputRow.classList.remove('tap');
-      }
-      await sleep(38 + Math.random()*45);
-    }
-    typed.innerHTML = text + '<span class="bcaret"></span>';
-    return true;
+    mock.classList.remove('chat-drafting', 'chat-submitting');
+    status.textContent = 'был(а) недавно';
+
   }
 
-  function resetInput(){
-    typed.style.display = 'none';
+  function sendMessage() {
+    mock.classList.remove('chat-drafting');
     typed.textContent = '';
-    placeholder.style.display = '';
-    inputRow.classList.remove('tap');
-    sendBtn.classList.remove('press');
-  }
+    outgoing.hidden = false;
+    outgoing.classList.add('pop');
+    mock.classList.add('chat-submitting');
 
-  async function runCycle(myGen){
-    // reset
-    bubbles.innerHTML = '';
-    resetInput();
-    statusSub.textContent = 'был(а) недавно';
-    if(gen !== myGen) return;
-    await sleep(700);
-
-    // 1) "tap" the input field, then the message types in
-    inputRow.classList.add('tap');
-    await sleep(240);
-    if(gen !== myGen) return;
-    if(!(await typeIntoInput(MSG_OUT, myGen))) return;
-    await sleep(500);
-    if(gen !== myGen) return;
-
-    // 2) "send" — press the button, bubble pops with single check → double
-    resetInput();
-    sendBtn.classList.add('press');
-    await sleep(110);
-    if(gen !== myGen) return;
-    sendBtn.classList.remove('press');
-    const outBubble = addBubble('out', MSG_OUT, checkSingle);
-    await sleep(550);
-    if(gen !== myGen) return;
-    const checkSpan = outBubble.querySelector('.bcheck');
-    if(checkSpan) checkSpan.innerHTML = checkDouble;
-
-    // 3) contact is "typing..."
-    await sleep(500);
-    if(gen !== myGen) return;
-    statusSub.textContent = 'печатает...';
-    addTyping();
-    await sleep(1600);
-    if(gen !== myGen) return;
-
-    // 4) reply arrives
-    const typingEl = document.getElementById('chat-typing-bubble');
-    if(typingEl) typingEl.remove();
-    addBubble('in', MSG_IN);
-    statusSub.textContent = 'был(а) недавно';
-
-    // hold, then loop
-    await sleep(4200);
-    if(gen !== myGen) return;
-    runCycle(myGen);
-  }
-
-  function renderStatic(){
-    bubbles.innerHTML = '';
-    addBubble('out', MSG_OUT, checkDouble);
-    addBubble('in', MSG_IN);
-  }
-
-  if(reduced){
-    renderStatic();
-    return;
-  }
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if(e.isIntersecting){
-        gen++;
-        runCycle(gen);
-      } else {
-        gen++; // invalidates any in-flight cycle
-      }
+    wait(420, () => {
+      mock.classList.remove('chat-submitting');
+      status.textContent = 'печатает...';
+      wait(1000, () => {
+        reply.classList.add('pop');
+        finish();
+      });
     });
-  }, {threshold:.35});
-  io.observe(mock);
-})();
+  }
 
+  function typeNext(index) {
+    typed.textContent = text.slice(0, index);
+    if (index < text.length) wait(47, () => typeNext(index + 1));
+    else wait(340, sendMessage);
+  }
+
+  let inView = false;
+  let played = false;
+
+  function start() {
+    if (!inView || played || motion.matches) return;
+    played = true;
+    outgoing.classList.remove('pop');
+    reply.classList.remove('pop');
+    outgoing.hidden = true;
+    reply.hidden = true;
+    launch.hidden = false;
+    wait(980, () => {
+      launch.hidden = true;
+      wait(320, () => {
+        mock.classList.add('chat-drafting');
+        typeNext(1);
+      });
+    });
+  }
+
+  function reset() {
+    finish();
+    played = false;
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting && entry.intersectionRatio >= .30;
+    if (inView) start();
+    else if (!entry.isIntersecting || entry.intersectionRatio < .08) reset();
+  }, { threshold: [0, .08, .30] });
+  observer.observe(mock);
+
+  function replay() {
+    reset();
+    // Navigation can move the device below the fold. The observer starts
+    // playback once the screen is visible again.
+    wait(320, start);
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('a[href="#contact"]')) replay();
+  });
+  document.getElementById('contact').addEventListener('portfolio:open-contact', replay);
+  motion.addEventListener('change', () => {
+    reset();
+    start();
+  });
+})();
 // ── BURGER ──────────────────────────────────────────────
 const burger=document.getElementById('nav-burger'),drawer=document.getElementById('nav-drawer'),ndClose=document.getElementById('nd-close');
 function closeDrawer(){burger.classList.remove('open');drawer.classList.remove('open');burger.setAttribute('aria-expanded','false');document.body.style.overflow='';}
@@ -1267,7 +1234,9 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&drawer.classList.c
     aliases:['goto '+s.ru,s.ru,s.id],
     run(){
       const el=document.getElementById(s.id);
-      if(el) el.scrollIntoView({behavior:reducedMQ.matches?'auto':'smooth',block:'start'});
+      if (!el) return;
+      if (s.id === 'contact') el.dispatchEvent(new Event('portfolio:open-contact'));
+      el.scrollIntoView({behavior:reducedMQ.matches?'auto':'smooth',block:'start'});
     }
   }));
   COMMANDS.push({
